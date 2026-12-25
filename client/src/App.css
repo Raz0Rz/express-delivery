@@ -1,0 +1,767 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #f4f6fa;
+  color: #252b36;
+  font-family: Arial, sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.container {
+  width: min(1400px, 94%);
+  margin: 0 auto;
+}
+
+/* Шапка */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30px 0;
+}
+
+.header h1 {
+  margin: 0;
+  color: #252b36;
+  font-size: 27px;
+}
+
+.header p,
+.orders-heading p {
+  margin: 7px 0 0;
+  color: #858d9b;
+  font-size: 14px;
+}
+
+/* Обновление */
+
+.refresh-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 17px;
+  color: #252b36;
+  background: white;
+  border: 1px solid #d5dce7;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.refresh-btn svg {
+  color: #3978e8;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  background: #edf3ff;
+  border-color: #3978e8;
+}
+
+.refresh-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Статистика */
+
+.statistics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  background: white;
+  border: 1px solid #e8ebf1;
+  border-radius: 9px;
+}
+
+.stat-card svg {
+  color: #3978e8;
+  flex-shrink: 0;
+}
+
+.stat-card span,
+.stat-card strong {
+  display: block;
+}
+
+.stat-card span {
+  color: #858d9b;
+  font-size: 13px;
+}
+
+.stat-card strong {
+  margin-top: 7px;
+  color: #252b36;
+  font-size: 25px;
+}
+
+/* Раздел заказов */
+
+.orders {
+  padding: 24px;
+  background: white;
+  border: 1px solid #e8ebf1;
+  border-radius: 9px;
+}
+
+.orders-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.orders-heading h2 {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: #252b36 !important;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.orders-heading p {
+  line-height: 1.4;
+}
+
+.records-count {
+  color: #3978e8;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Панель управления */
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.filters {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #dfe4ec;
+  border-radius: 7px;
+}
+
+.search svg {
+  color: #8993a3;
+  flex-shrink: 0;
+}
+
+.search input {
+  width: 100%;
+  height: 42px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #252b36;
+}
+
+.search input::placeholder {
+  color: #a0a8b5;
+}
+
+.filters select {
+  min-width: 190px;
+  padding: 0 12px;
+  border: 1px solid #dfe4ec;
+  border-radius: 7px;
+  background: white;
+  color: #252b36;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Кнопка добавления */
+
+.add-btn,
+.save-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #3978e8;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  white-space: nowrap;
+}
+
+.add-btn:hover,
+.save-btn:hover:not(:disabled) {
+  background: #2864ce;
+}
+
+/* Таблица */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 7px;
+}
+
+table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+thead {
+  background: #f8f9fb;
+}
+
+th {
+  padding: 14px 12px;
+  color: #687386;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #edf0f4;
+  color: #3d4655;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background: #fafbfd;
+}
+
+.order-id {
+  color: #3978e8;
+  font-weight: 700;
+}
+
+.price {
+  color: #252b36;
+  font-weight: 600;
+}
+
+/* Сортировка */
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #687386;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sort-button span {
+  display: flex;
+  align-items: center;
+  color: #a0a8b5;
+}
+
+.sort-button:hover,
+.sort-button.active {
+  color: #3978e8;
+}
+
+.sort-button.active span {
+  color: #3978e8;
+}
+
+/* Статусы */
+
+.status {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.delivered {
+  color: #16834d;
+  background: #e6f7ee;
+}
+
+.in-progress {
+  color: #2464c5;
+  background: #e9f1ff;
+}
+
+.processing {
+  color: #a36a13;
+  background: #fff3dc;
+}
+
+.new {
+  color: #626c7b;
+  background: #edf0f4;
+}
+
+/* Кнопки действий */
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.edit-btn,
+.delete-btn,
+.close-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e1e6ee;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.edit-btn {
+  color: #3978e8;
+}
+
+.edit-btn:hover {
+  background: #edf3ff;
+  border-color: #3978e8;
+}
+
+.delete-btn {
+  color: #dc4444;
+}
+
+.delete-btn:hover {
+  background: #fff0ef;
+  border-color: #dc4444;
+}
+
+/* Сообщения */
+
+.empty {
+  padding: 35px;
+  text-align: center;
+  color: #858d9b;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+  padding: 12px;
+  color: #b42318;
+  background: #fff0ef;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.error button {
+  border: none;
+  background: transparent;
+  color: #b42318;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Модальное окно */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(25, 34, 49, 0.5);
+  overflow-y: auto;
+}
+
+.modal {
+  width: 100%;
+  max-width: 550px;
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: #252b36;
+  font-size: 20px;
+}
+
+.modal-header p {
+  margin: 7px 0 0;
+  color: #858d9b;
+  font-size: 13px;
+}
+
+.close-btn {
+  flex-shrink: 0;
+  border: none;
+  color: #7d8796;
+}
+
+.close-btn:hover {
+  background: #f0f2f5;
+}
+
+.modal-body {
+  padding: 22px 24px;
+  overflow-y: auto;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+
+.form-group label {
+  color: #424b5a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dfe4ec;
+  border-radius: 7px;
+  outline: none;
+  background: white;
+  color: #252b36;
+  font-size: 13px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #3978e8;
+  box-shadow: 0 0 0 2px rgba(57, 120, 232, 0.1);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Создание клиента и адреса */
+
+.field-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.add-small-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 5px;
+  background: #edf3ff;
+  color: #3978e8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.add-small-btn:hover {
+  background: #dce9ff;
+}
+
+.nested-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px;
+  background: #f7f9fc;
+  border: 1px solid #e1e7f0;
+  border-radius: 8px;
+}
+
+.nested-form input {
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid #dfe4ec;
+  border-radius: 6px;
+  background: white;
+  outline: none;
+  font-size: 13px;
+}
+
+.nested-form input:focus {
+  border-color: #3978e8;
+}
+
+.nested-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cancel-small-btn,
+.confirm-small-btn {
+  padding: 8px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-small-btn {
+  border: 1px solid #dfe4ec;
+  background: white;
+  color: #555f70;
+}
+
+.confirm-small-btn {
+  border: none;
+  background: #3978e8;
+  color: white;
+}
+
+.confirm-small-btn:hover:not(:disabled) {
+  background: #2864ce;
+}
+
+.confirm-small-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Ошибка формы */
+
+.form-error {
+  padding: 11px;
+  border-radius: 7px;
+  background: #fff0ef;
+  color: #b42318;
+  font-size: 13px;
+}
+
+/* Кнопки модального окна */
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 17px 24px;
+  border-top: 1px solid #edf0f4;
+}
+
+.cancel-btn {
+  padding: 10px 16px;
+  border: 1px solid #dfe4ec;
+  border-radius: 7px;
+  background: white;
+  color: #424b5a;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cancel-btn:hover {
+  background: #f5f6f8;
+}
+
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Подвал */
+
+footer {
+  padding: 25px 0;
+  text-align: center;
+  color: #969eab;
+  font-size: 12px;
+}
+
+/* Адаптивность */
+
+@media (max-width: 700px) {
+  .header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header h1 {
+    font-size: 21px;
+  }
+
+  .refresh-btn {
+    padding: 9px;
+    font-size: 12px;
+  }
+
+  .statistics {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .orders {
+    padding: 15px;
+  }
+
+  .orders-heading {
+    gap: 10px;
+  }
+
+  .orders-heading h2 {
+    font-size: 20px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .filters select {
+    height: 42px;
+  }
+
+  .add-btn {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .modal-overlay {
+    padding: 10px;
+  }
+
+  .modal {
+    max-height: calc(100vh - 20px);
+  }
+
+  .modal-header,
+  .modal-body {
+    padding: 17px;
+  }
+
+  .modal-footer {
+    padding: 14px 17px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .modal-footer button {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .header {
+    flex-direction: column;
+  }
+
+  .refresh-btn {
+    align-self: flex-start;
+  }
+
+  .field-heading {
+    align-items: flex-start;
+  }
+}
