@@ -8,16 +8,27 @@ const { Pool } = require('pg');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Настройки
 app.use(cors());
 app.use(express.json());
 
 // Подключение к PostgreSQL
 const db = new Pool({
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
-    database: process.env.DB_NAME,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD
+    connectionString: process.env.DATABASE_URL,
+    ssl: process.env.DATABASE_URL
+        ? { rejectUnauthorized: false }
+        : false,
+    max: 5
+});
+
+console.log('DATABASE_URL задана:', Boolean(process.env.DATABASE_URL));
+console.log('DATABASE_URL начинается с postgresql:', 
+    process.env.DATABASE_URL?.startsWith('postgresql://')
+);
+
+// Проверка подключения
+db.on('error', (error) => {
+    console.error('Ошибка PostgreSQL:', error);
 });
 
 // Проверка ID
@@ -34,7 +45,7 @@ function isValidNumber(value) {
         Number(value) >= 0;
 }
 
-// Проверка подключения
+// Проверка сервера и БД
 app.get('/api/health', async (req, res) => {
     try {
         await db.query('SELECT NOW()');
@@ -61,47 +72,33 @@ app.get('/api/orders', async (req, res) => {
                 o.id_order,
                 o.order_date,
                 o.cost,
-
                 c.full_name AS client,
                 c.phone AS client_phone,
-
                 cr.full_name AS courier,
-
                 a.city,
                 a.street,
                 a.house,
-
                 s.name AS status,
-
                 sh.weight,
-
                 o.id_client,
                 o.id_courier,
                 o.id_address,
                 o.id_status
-
             FROM orders o
-
             JOIN clients c
                 ON c.id_client = o.id_client
-
             LEFT JOIN couriers cr
                 ON cr.id_courier = o.id_courier
-
             JOIN addresses a
                 ON a.id_address = o.id_address
-
             JOIN delivery_statuses s
                 ON s.id_status = o.id_status
-
             JOIN shipments sh
                 ON sh.id_order = o.id_order
-
             ORDER BY o.id_order DESC;
         `);
 
         res.json(result.rows);
-
     } catch (error) {
         console.error(error);
 
@@ -121,19 +118,16 @@ app.get('/api/order-options', async (req, res) => {
                     FROM clients
                     ORDER BY full_name
                 `),
-
                 db.query(`
                     SELECT id_courier, full_name
                     FROM couriers
                     ORDER BY full_name
                 `),
-
                 db.query(`
                     SELECT id_address, city, street, house
                     FROM addresses
                     ORDER BY city, street
                 `),
-
                 db.query(`
                     SELECT id_status, name
                     FROM delivery_statuses
@@ -147,7 +141,6 @@ app.get('/api/order-options', async (req, res) => {
             addresses: addresses.rows,
             statuses: statuses.rows
         });
-
     } catch (error) {
         console.error(error);
 
@@ -157,7 +150,7 @@ app.get('/api/order-options', async (req, res) => {
     }
 });
 
-// Добавление нового клиента
+// Добавление клиента
 app.post('/api/clients', async (req, res) => {
     const { full_name, phone } = req.body;
 
@@ -187,7 +180,6 @@ app.post('/api/clients', async (req, res) => {
             message: 'Клиент успешно добавлен',
             client: result.rows[0]
         });
-
     } catch (error) {
         console.error(error);
 
@@ -197,7 +189,7 @@ app.post('/api/clients', async (req, res) => {
     }
 });
 
-// Добавление нового адреса
+// Добавление адреса
 app.post('/api/addresses', async (req, res) => {
     const { city, street, house } = req.body;
 
@@ -227,7 +219,6 @@ app.post('/api/addresses', async (req, res) => {
             message: 'Адрес успешно добавлен',
             address: result.rows[0]
         });
-
     } catch (error) {
         console.error(error);
 
@@ -267,9 +258,11 @@ app.post('/api/orders', async (req, res) => {
         });
     }
 
-    const client = await db.connect();
+    let client;
 
     try {
+        client = await db.connect();
+
         await client.query('BEGIN');
 
         const orderResult = await client.query(`
@@ -313,18 +306,18 @@ app.post('/api/orders', async (req, res) => {
             message: 'Заказ успешно добавлен',
             id_order: newOrderId
         });
-
     } catch (error) {
-        await client.query('ROLLBACK');
+        if (client) {
+            await client.query('ROLLBACK');
+        }
 
         console.error(error);
 
         res.status(500).json({
             message: 'Не удалось добавить заказ'
         });
-
     } finally {
-        client.release();
+        if (client) client.release();
     }
 });
 
@@ -362,9 +355,11 @@ app.put('/api/orders/:id', async (req, res) => {
         });
     }
 
-    const client = await db.connect();
+    let client;
 
     try {
+        client = await db.connect();
+
         await client.query('BEGIN');
 
         const result = await client.query(`
@@ -415,18 +410,18 @@ app.put('/api/orders/:id', async (req, res) => {
             success: true,
             message: 'Заказ успешно изменён'
         });
-
     } catch (error) {
-        await client.query('ROLLBACK');
+        if (client) {
+            await client.query('ROLLBACK');
+        }
 
         console.error(error);
 
         res.status(500).json({
             message: 'Не удалось изменить заказ'
         });
-
     } finally {
-        client.release();
+        if (client) client.release();
     }
 });
 
@@ -440,9 +435,11 @@ app.delete('/api/orders/:id', async (req, res) => {
         });
     }
 
-    const client = await db.connect();
+    let client;
 
     try {
+        client = await db.connect();
+
         await client.query('BEGIN');
 
         const order = await client.query(`
@@ -476,22 +473,22 @@ app.delete('/api/orders/:id', async (req, res) => {
             success: true,
             message: 'Заказ успешно удалён'
         });
-
     } catch (error) {
-        await client.query('ROLLBACK');
+        if (client) {
+            await client.query('ROLLBACK');
+        }
 
         console.error(error);
 
         res.status(500).json({
             message: 'Не удалось удалить заказ'
         });
-
     } finally {
-        client.release();
+        if (client) client.release();
     }
 });
 
 // Запуск сервера
-app.listen(PORT, () => {
-    console.log(`Сервер запущен: http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Сервер запущен на порту ${PORT}`);
 });
